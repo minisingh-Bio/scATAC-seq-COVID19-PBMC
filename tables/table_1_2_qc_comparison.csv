@@ -1,0 +1,5 @@
+"Sample","Condition","Total_Barcodes","Frac_TSS_Below_6","Frac_Real_Cells","RealCell_Med_TSS","RealCell_Med_Frag","NFR_pct","Mono_pct","Di_pct","Mono_to_NFR"
+"ATAC_557","COVID-19",12976,0.565,0.192,9.05,7410,25.84,28.45,1.66,1.101
+"ATAC_558","COVID-19",7616,0.168,0.485,13.19,5061,37.17,24.37,3.45,0.656
+"ATAC_HIP043","Healthy",22131,0.11,0.424,13.92,6293,36.52,23.61,2.54,0.646
+"ATAC_HIP045","Healthy",7493,0.323,0.326,16.12,6259,34.59,24.67,3.71,0.713

@@ -1,0 +1,3 @@
+"Method","Total_Peaks","Min_Width","Median_Width","Mean_Width","Max_Width","Promoter_Pct","Intronic_Pct","Exonic_Pct","Distal_Pct"
+"MACS2",168393,501,501,501,501,12.85,51.03,8.67,27.45
+"ArchR_Tiles",385721,500,500,500,500,10.15,52.73,8.51,28.61

@@ -1,0 +1,8 @@
+"Cluster","Dominant_Sample","Top5_Markers"
+"C1","ATAC_HIP043","LST1 (CD16, z=3.13); CD14 (CD14, z=3); MS4A7 (CD16, z=2.9); ISG15 (ISG, z=2.65); LYZ (CD14, z=2.53)"
+"C4","ATAC_HIP043","GNLY (NK, z=2.02); CCR7 (Tn, z=1.88); KLRF1 (NK, z=1.46); MKI67 (Prolif, z=1.45); NKG7 (NK, z=1.26)"
+"C6","ATAC_HIP045","CD8A (CD8, z=2.16); CD8B (CD8, z=1.78); FCGR3B (Neu, z=1.5); CD3D (T, z=1.38); MKI67 (Prolif, z=1.19)"
+"C7","ATAC_HIP043","KLRD1 (NK, z=2.1); KLRF1 (NK, z=1.97); CXCR2 (Neu, z=1.5); FCGR3A (CD16, z=1.34); FCGR3B (Neu, z=1.33)"
+"C8","ATAC_HIP043","GNLY (NK, z=1.84); FCGR3A (CD16, z=1.8); KLRD1 (NK, z=1.7); MKI67 (Prolif, z=1.67); KLRF1 (NK, z=1.57)"
+"C9","ATAC_HIP043","CXCR2 (Neu, z=2.51); NKG7 (NK, z=1.49); KLRF1 (NK, z=1.34); KLRD1 (NK, z=1.18); GNLY (NK, z=1.18)"
+"C13","ATAC_558","JCHAIN (PB, z=3.43); XBP1 (PB, z=2.94); MX1 (ISG, z=2.2); IFI27 (ISG, z=1.94); MZB1 (PB, z=1.37)"
