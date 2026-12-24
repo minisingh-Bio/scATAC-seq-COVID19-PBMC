@@ -2,7 +2,6 @@
 
 An end-to-end single-cell ATAC sequencing (scATAC-seq) analysis and scRNA-seq integration pipeline in R using `ArchR`, comparing chromatin accessibility in peripheral blood mononuclear cells (PBMCs) from COVID-19 patients and healthy donors.
 
-> *Coursework project developed as part of the M.Sc. in Bioinformatics program at Saarland University.*
 
 ## Dataset Overview
 Four PBMC scATAC-seq samples mapped to `hg38` (raw `.tsv.gz` fragment files, `.arrow` files, and `.rds` objects are excluded due to file size):
