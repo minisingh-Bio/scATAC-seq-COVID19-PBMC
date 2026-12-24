@@ -1,4 +1,3 @@
-#Project2_7082869
 library(ArchR)
 library(BSgenome.Hsapiens.UCSC.hg38)
 library(ggplot2)
@@ -33,7 +32,6 @@ min_tss_cutoff   <- 8
 
 
 
-# 1.1.1 and 1.1.2
 sample_names <- c("ATAC_557", "ATAC_558", "ATAC_HIP043", "ATAC_HIP045")
 frag_files   <- file.path(data_dir, paste0(sample_names, "_fragments.tsv.gz"))
 names(frag_files) <- sample_names
@@ -65,7 +63,6 @@ proj <- ArchRProject(
   copyArrows      = TRUE
 )
 
-# 1.1.3
 donor_map <- c("ATAC_557" = "557", "ATAC_558" = "558",
                "ATAC_HIP043" = "HIP043", "ATAC_HIP045" = "HIP045")
 condition_map <- c("ATAC_557" = "COVID-19", "ATAC_558" = "COVID-19",
@@ -95,18 +92,15 @@ print(summary_1_1)
 cat("TileMatrix dimensions (tiles x cells):", n_tiles, "x", nCells(proj), "\n")
 write.csv(summary_1_1, file.path(dir_exports, "table_1_1_lenient_qc.csv"), row.names = FALSE)
 
-# 1.2.1
 p_frag <- plotFragmentSizes(ArchRProj = proj, groupBy = "Sample", maxSize = 750)
 print(p_frag)
 
-# 1.2.2
 p_tss_prof <- plotTSSEnrichment(ArchRProj = proj, groupBy = "Sample")
 p_tss_dist <- plotGroups(ArchRProj = proj, groupBy = "Sample", colorBy = "cellColData",
                          name = "TSSEnrichment", plotAs = "violin",
                          alpha = 0.4, addBoxPlot = TRUE)
 print(p_tss_prof + p_tss_dist)
 
-# 1.2.3
 meta_lenient <- as.data.frame(getCellColData(proj))
 meta_lenient$log10_nFrags <- log10(meta_lenient$nFrags)
 
@@ -119,7 +113,6 @@ p_density <- ggplot(meta_lenient, aes(x = log10_nFrags, y = TSSEnrichment)) +
        x = "log10(number of fragments)", y = "TSS enrichment")
 print(p_density)
 
-# 1.2.4
 frag_df <- as.data.frame(plotFragmentSizes(ArchRProj = proj, groupBy = "Sample",
                                            maxSize = 750, returnDF = TRUE))
 
@@ -154,7 +147,6 @@ print(p_tss_prof + p_tss_dist)
 print(p_density)
 dev.off()
 
-# 1.3.1
 p_density_cutoffs <- p_density +
   geom_vline(xintercept = log10(min_frags_cutoff), linetype = "dashed", colour = "red") +
   geom_hline(yintercept = min_tss_cutoff,          linetype = "dashed", colour = "red") +
@@ -188,7 +180,6 @@ print(summary_1_3)
 cat("Filtered TileMatrix dimensions (tiles x cells):", n_tiles, "x", nCells(proj_filt), "\n")
 write.csv(summary_1_3, file.path(dir_exports, "table_1_3_filtered_qc.csv"), row.names = FALSE)
 
-# 1.4.1
 proj <- addDoubletScores(input = proj, k = 10, knnMethod = "UMAP", LSIMethod = 1)
 proj_filt <- addDoubletScores(input = proj_filt, k = 10, knnMethod = "UMAP", LSIMethod = 1)
 
@@ -220,7 +211,6 @@ pdf(file.path(dir_exports, "fig_1_4_doublet_comparison.pdf"), width = 8, height 
 print(p_doublet)
 dev.off()
 
-#1.4.3
 proj_clean <- filterDoublets(ArchRProj = proj_filt)
 
 clean_counts <- data.frame(table(Sample = proj_clean$Sample))
@@ -252,7 +242,6 @@ proj <- saveArchRProject(ArchRProj = proj, outputDirectory = dir_week2,
 
 
 
-# 2.1.1
 lsi_params <- data.frame(
   Parameter = c("useMatrix", "iterations", "resolution", "sampleCells",
                 "n.start", "varFeatures", "dimsToUse", "corCutOff"),
@@ -274,7 +263,6 @@ proj <- addIterativeLSI(
   force         = TRUE
 )
 
-# 2.1.3
 lsi_all  <- getReducedDims(proj, reducedDims = "IterativeLSI", corCutOff = 1)      
 lsi_kept <- getReducedDims(proj, reducedDims = "IterativeLSI", corCutOff = 0.75)  
 removed_dims <- setdiff(colnames(lsi_all), colnames(lsi_kept))
@@ -312,7 +300,6 @@ p_lsi_cor <- ggplot(df_cor, aes(x = Index, y = Cor_log10nFrags, fill = Removed_b
        x = "LSI component", y = "Correlation", fill = "Removed by ArchR")
 print(p_lsi_cor)
 
-# 2.2.1
 proj <- addUMAP(ArchRProj = proj, reducedDims = "IterativeLSI", name = "UMAP",
                 nNeighbors = 30, minDist = 0.5, metric = "cosine", seed = 1, force = TRUE)
 proj$log10_nFrags <- log10(proj$nFrags)
@@ -331,7 +318,6 @@ print((p_umap_sample + p_umap_cond) / (p_umap_tss + p_umap_frags))
 plotPDF(p_lsi_cor, p_umap_sample, p_umap_cond, p_umap_tss, p_umap_frags,
         name = "fig_2_dimred_umap", ArchRProj = proj, addDOC = FALSE, width = 8, height = 7)
 
-# 3.1.1
 proj <- addHarmony(ArchRProj = proj, reducedDims = "IterativeLSI", name = "Harmony",
                    groupBy = "Sample", force = TRUE)
 proj <- addUMAP(ArchRProj = proj, reducedDims = "Harmony", name = "UMAPHarmony",
@@ -343,7 +329,6 @@ p_harm_cond   <- plotEmbedding(proj, colorBy = "cellColData", name = "Condition"
                                embedding = "UMAPHarmony", size = 0.4) + ggtitle("Harmony UMAP: Condition")
 print(p_harm_sample + p_harm_cond)
 
-# 3.1.2
 res <- 0.8
 proj <- addClusters(input = proj, reducedDims = "IterativeLSI", method = "Seurat",
                     name = "Clusters_LSI", resolution = res, seed = 1, force = TRUE)
@@ -361,7 +346,6 @@ p_clust_harm <- plotEmbedding(proj, colorBy = "cellColData", name = "Clusters_Ha
                               embedding = "UMAPHarmony", size = 0.4) + ggtitle("Clusters (Harmony)")
 print(p_clust_lsi + p_clust_harm)
 
-# 3.1.3
 get_cluster_sample_props <- function(cluster_vec, sample_vec, label) {
   tab      <- table(Cluster = cluster_vec, Sample = sample_vec)
   props    <- prop.table(tab, margin = 1)
@@ -395,7 +379,6 @@ cat("Sample-specific clusters in", qc_clust, ":",
     ifelse(length(single_sample_clusters) == 0, "none",
            paste(single_sample_clusters, collapse = ", ")), "\n")
 
-# 3.2.1
 table2_markers <- list(
   T      = c("CD3D", "CD3E"),
   CD4    = c("IL7R", "CD4"),
@@ -476,7 +459,6 @@ proj <- addImputeWeights(proj, reducedDims = qc_dims)
 p_umap_markers <- plotEmbedding(ArchRProj = proj, colorBy = "GeneScoreMatrix", name = marker_genes,
                                 embedding = qc_umap, imputeWeights = getImputeWeights(proj))
 
-# 3.2.2
 meta_df <- as.data.frame(getCellColData(proj))
 meta_df$Cluster <- factor(meta_df[[qc_clust]], levels = clust_order)
 meta_df$Group_Type <- ifelse(meta_df$Cluster %in% single_sample_clusters,
@@ -505,7 +487,6 @@ p_qc_dbl <- ggplot(meta_df, aes(x = Cluster, y = DoubletEnrichment, fill = Group
   theme(axis.text.x = element_text(angle = 45, hjust = 1)) + ggtitle("Doublet enrichment by cluster")
 print(p_qc_tss / p_qc_frags / p_qc_dbl)
 
-# 3.2.3
 cm_lsi_harm <- as.matrix(confusionMatrix(i = proj$Clusters_LSI, j = proj$Clusters_Harmony))
 if (length(single_sample_clusters) > 0) {
   fate <- do.call(rbind, lapply(single_sample_clusters, function(cl) {
@@ -532,7 +513,6 @@ final_clust <- "Clusters_Harmony"
 final_dims  <- "Harmony"
 final_umap  <- "UMAPHarmony"
 
-# 4.1.1
 proj <- addGroupCoverages(
   ArchRProj     = proj,
   groupBy       = final_clust,
@@ -546,7 +526,6 @@ proj <- addGroupCoverages(
   force         = TRUE
 )
 
-# 4.2.1
 pathToMacs2 <- findMacs2()
 
 proj <- addReproduciblePeakSet(
@@ -583,7 +562,6 @@ saveRDS(peaks_tiles, file.path(dir_exports2, "peaks_tiles.rds"))
 proj <- addPeakMatrix(proj, binarize = FALSE, force = TRUE)
 frip_tiles <- frip_summary(proj, "Tiles")
 
-# 4.2.2
 cat("NA peakType - MACS2:", sum(is.na(peaks_macs2$peakType)),
     " Tiles:", sum(is.na(peaks_tiles$peakType)), "\n")
 
@@ -625,11 +603,9 @@ write.csv(peak_comp_table, file.path(dir_exports2, "table_4_2_2_peak_set_compari
 write.csv(overlap_table,   file.path(dir_exports2, "table_4_2_2_peak_overlap.csv"),        row.names = FALSE)
 write.csv(frip_comp,       file.path(dir_exports2, "table_4_2_2_frip_per_sample.csv"),     row.names = FALSE)
 
-# 4.2.3
 proj <- addPeakSet(ArchRProj = proj, peakSet = peaks_macs2, force = TRUE)
 proj <- addPeakMatrix(proj, binarize = FALSE, force = TRUE)
 
-# 4.3.1
 peak_cutoff <- "FDR <= 0.05 & Log2FC >= 0.5"
 
 markersPeaks <- getMarkerFeatures(
@@ -656,14 +632,14 @@ marker_peak_table <- marker_peak_table[order(as.numeric(sub("^C", "", marker_pea
 print(marker_peak_table)
 write.csv(marker_peak_table, file.path(dir_exports2, "table_4_3_1_marker_peaks_per_cluster.csv"), row.names = FALSE)
 
-# 4.3.2
+
 heatmapPeaks <- plotMarkerHeatmap(seMarker = markersPeaks, cutOff = peak_cutoff, transpose = TRUE)
 draw(heatmapPeaks, heatmap_legend_side = "bot", annotation_legend_side = "bot")
 
 plotPDF(heatmapPeaks, name = "fig_4_3_2_marker_peaks_heatmap",
         ArchRProj = proj, addDOC = FALSE, width = 8, height = 6)
 
-# 4.3.3
+
 genes_track <- c("CD8A", "CD14", "PAX5", "TBX21", "GATA1")
 
 p_tracks <- plotBrowserTrack(ArchRProj = proj, groupBy = final_clust, geneSymbol = genes_track,
@@ -702,7 +678,7 @@ rna_label <- "celltype"
 
 rna_donor_map <- c("557" = "557", "558" = "558", "HIP043" = "HIP043")
 
-# 5.1
+
 markersGS <- getMarkerFeatures(
   ArchRProj  = proj,
   useMatrix  = "GeneScoreMatrix",
@@ -728,7 +704,7 @@ top5_gs <- top5_gs[order(as.numeric(sub("C", "", top5_gs$Cluster))), ]
 print(top5_gs)
 write.csv(top5_gs, file.path(dir_exports3, "table_5_1_top5_marker_genes.csv"), row.names = FALSE)
 
-# 5.2
+
 genes5 <- c("CD8A", "MS4A1", "CD14", "GNLY", "IL7R")
 
 p_gs_no_imp <- plotEmbedding(proj, colorBy = "GeneScoreMatrix", name = genes5,
@@ -742,7 +718,6 @@ p_gs_imp <- plotEmbedding(proj, colorBy = "GeneScoreMatrix", name = genes5,
 plotPDF(plotList = c(p_gs_no_imp, p_gs_imp), name = "fig_5_2_magic_comparison",
         ArchRProj = proj, addDOC = FALSE, width = 6, height = 6)
 
-# 6.1.1
 
 rna_file <- Sys.getenv("SCB_P2_RNA_FILE",
                        unset = file.path(data_dir, "project1_scRNA_annotated.rds"))
@@ -793,7 +768,6 @@ print(p_un_label + p_un_score)
 
 
 
-# 6.1.2
 rna_meta  <- seRNA@meta.data
 donor_col <- intersect(c("donor", "Donor", "sample", "Sample", "orig.ident"), colnames(rna_meta))[1]
 cat("RNA donor column:", donor_col, "\n")
@@ -872,7 +846,6 @@ print(int_comp)
 cat("Overall fraction of changed labels:", round(mean(meta$Label_Changed, na.rm = TRUE), 3), "\n")
 write.csv(int_comp, file.path(dir_exports3, "table_6_1_integration_scores.csv"), row.names = FALSE)
 
-# 6.1.3
 cM <- as.matrix(confusionMatrix(i = proj@cellColData[, chosen_clust], j = proj$predictedGroup))
 cM <- cM[order(as.numeric(sub("C", "", rownames(cM)))), , drop = FALSE]
 cM_pct <- round(cM / rowSums(cM) * 100, 1)
@@ -899,7 +872,6 @@ hm_cm <- Heatmap(cM_pct, name = "% of cluster", cluster_rows = FALSE, cluster_co
                  column_title = "Predicted label (constrained)", row_title = "Cluster")
 draw(hm_cm)
 
-# 6.2
 all_types <- sort(unique(c(meta$predictedGroup, as.character(rna_meta$celltype))))
 atac_donor <- sub("ATAC_", "", meta$Sample)
 
@@ -929,7 +901,6 @@ p_props <- ggplot(df_props, aes(x = RNA_Prop, y = ATAC_Prop, colour = CellType))
        x = "scRNA-seq proportion", y = "scATAC-seq proportion")
 print(p_props)
 
-# 6.3.1
 genes3 <- c("CD8A", "MS4A1", "CD14")
 
 proj <- addImputeWeights(proj, reducedDims = chosen_dims)
@@ -939,7 +910,6 @@ p_gim <- plotEmbedding(proj, colorBy = "GeneIntegrationMatrix", name = genes3,
 p_gsm <- plotEmbedding(proj, colorBy = "GeneScoreMatrix", name = genes3,
                        embedding = chosen_umap, imputeWeights = getImputeWeights(proj))
 
-# 6.3.2
 table3_genes <- c("CD3D", "CD4", "CD8A", "CCR7", "IL7R",
                   "GATA3", "TBX21", "RORC", "FOXP3", "CD28",
                   "NKG7", "GNLY", "NCAM1", "FCGR3A", "MS4A1",
@@ -986,10 +956,8 @@ plotPDF(p_un_label, p_un_score, p_con_label, p_con_score, hm_cm, p_props, p_cor,
 plotPDF(plotList = c(p_gim, p_gsm), name = "fig_6_3_1_gim_vs_gsm",
         ArchRProj = proj, addDOC = FALSE, width = 6, height = 6)
 
-# 7.1.1
 proj <- addMotifAnnotations(ArchRProj = proj, motifSet = "cisbp", name = "Motif", force = TRUE)
 
-# 7.1.2
 proj <- addBgdPeaks(proj, force = TRUE)
 proj <- addDeviationsMatrix(proj, peakAnnotation = "Motif", force = TRUE)
 
@@ -1004,7 +972,6 @@ top2 <- paste0("z:", head(var_dev$name, 2))
 p_top2 <- plotEmbedding(proj, colorBy = "MotifMatrix", name = top2,
                         embedding = chosen_umap, imputeWeights = getImputeWeights(proj))
 
-# 7.1.3
 all_motifs <- getFeatures(proj, useMatrix = "MotifMatrix")
 tfs  <- c("SPI1", "CEBPB", "PAX5", "EBF1", "TBX21", "EOMES", "IRF8")
 tf_z <- grep(paste0("^z:(", paste(tfs, collapse = "|"), ")_"), all_motifs, value = TRUE)
@@ -1014,7 +981,6 @@ p_tf_violin <- plotGroups(proj, groupBy = chosen_clust, colorBy = "MotifMatrix",
                           name = tf_z, imputeWeights = NULL,
                           plotAs = "violin", alpha = 0.4, addBoxPlot = TRUE)
 
-# 7.2.1
 motif_se <- getMatrixFromProject(proj, useMatrix = "MotifMatrix")
 z_mat    <- assay(motif_se, "z")
 z_clust  <- proj@cellColData[colnames(z_mat), chosen_clust]
@@ -1038,7 +1004,6 @@ fam_table <- data.frame(Motif = names(fam_means), Mean_Z = round(fam_means, 3))
 print(head(fam_table, 10))
 write.csv(fam_table, file.path(dir_exports3, "table_7_2_1_irf_ets_family_top_cluster.csv"), row.names = FALSE)
 
-# 7.2.2
 pax5_feat <- grep("^PAX5_", rownames(z_mat), value = TRUE)[1]
 
 df_pax5 <- data.frame(
@@ -1073,7 +1038,6 @@ plotPDF(plotVarDev, p_pax5, name = "fig_7_motifs_pax5",
 plotPDF(plotList = c(p_top2, p_tf_violin), name = "fig_7_motif_umaps_violins",
         ArchRProj = proj, addDOC = FALSE, width = 6, height = 6)
 
-# 8.1
 proj <- addPeak2GeneLinks(ArchRProj = proj, reducedDims = chosen_dims,
                           useMatrix = "GeneIntegrationMatrix")
 
@@ -1087,14 +1051,12 @@ p2g_counts <- data.frame(
 print(p2g_counts)
 write.csv(p2g_counts, file.path(dir_exports3, "table_8_1_p2g_counts.csv"), row.names = FALSE)
 
-# 8.2
 p_p2g_heat <- plotPeak2GeneHeatmap(proj, groupBy = "predictedGroup", corCutOff = 0.45, k = 6)
 draw(p_p2g_heat, heatmap_legend_side = "bot", annotation_legend_side = "bot")
 
 plotPDF(p_p2g_heat, name = "fig_8_2_p2g_heatmap",
         ArchRProj = proj, addDOC = FALSE, width = 10, height = 8)
 
-# 8.3
 target_gene <- "MS4A1"
 
 p2g_peaks <- metadata(p2g)$peakSet
@@ -1165,7 +1127,6 @@ print(table(proj$predictedGroup))
 
 da_cutoff <- "FDR <= 0.1 & abs(Log2FC) >= 0.5"
 
-# 9.1.1
 markers_all <- getMarkerFeatures(
   ArchRProj  = proj,
   useMatrix  = "PeakMatrix",
@@ -1186,7 +1147,6 @@ p_vol_all <- plotMarkers(markers_all, name = "COVID-19", cutOff = da_cutoff, plo
   ggtitle("All cells: COVID vs healthy (volcano)")
 print(p_ma_all + p_vol_all)
 
-# 9.1.2
 comp_sample <- prop.table(table(proj$Sample, proj$predictedGroup), margin = 1)
 comp_cond   <- prop.table(table(proj$Condition, proj$predictedGroup), margin = 1)
 print(round(comp_sample * 100, 1))
@@ -1205,7 +1165,7 @@ p_comp <- ggplot(df_comp, aes(x = Sample, y = Fraction, fill = CellType)) +
   labs(title = "Cell type composition per sample", y = "Fraction of cells")
 print(p_comp)
 
-#9.2
+
 mono_types <- grep("CD14|CD16|Mono", unique(proj$predictedGroup), value = TRUE, ignore.case = TRUE)
 print(mono_types)  
 
@@ -1252,7 +1212,7 @@ plotPDF(p_ma_all, p_vol_all, p_comp, p_ma_mono, p_vol_mono,
         name = "fig_9_differential_accessibility", ArchRProj = proj,
         addDOC = FALSE, width = 8, height = 6)
 
-# 9.3
+
 peak_se  <- getMatrixFromProject(proj_mono, useMatrix = "PeakMatrix")
 peak_mat <- assay(peak_se)
 peak_mat <- peak_mat[, colnames(peak_mat) %in% proj_mono$cellNames]
@@ -1297,7 +1257,7 @@ p_donor <- ggplot(data.frame(LFC_557 = lfc_557, LFC_558 = lfc_558), aes(x = LFC_
        x = "log2FC ATAC_557 vs healthy", y = "log2FC ATAC_558 vs healthy")
 print(p_donor)
 
-# 9.4
+
 if (length(up_mono) == 0 || length(down_mono) == 0) {
   stop("No significant monocyte peaks in one direction - check the cut-offs in 9.2")
 }
@@ -1348,7 +1308,7 @@ plotPDF(p_donor, p_enr_covid, p_enr_healthy,
         name = "fig_9_donor_and_motif_enrichment", ArchRProj = proj,
         addDOC = FALSE, width = 8, height = 6)
 
-# 10.1
+
 proj_mono <- addGroupCoverages(ArchRProj = proj_mono, groupBy = "Condition",
                                minReplicates = 2, maxReplicates = 5, force = TRUE)
 
@@ -1365,7 +1325,7 @@ print(fp_motifs)
 
 seFoot <- getFootprints(ArchRProj = proj_mono, positions = motif_pos[fp_motifs], groupBy = "Condition")
 
-# 10.2
+
 plotFootprints(seFoot, ArchRProj = proj_mono, normMethod = "None",
                plotName = "fig_10_footprints_none", addDOC = FALSE, smoothWindow = 5)
 plotFootprints(seFoot, ArchRProj = proj_mono, normMethod = "Subtract",
@@ -1396,7 +1356,6 @@ for (m in fp_motifs) {
 print(dip_table)
 write.csv(dip_table, file.path(dir_exports4, "table_10_2_footprint_dip.csv"), row.names = FALSE)
 
-# 11.1
 proj <- addCoAccessibility(ArchRProj = proj, reducedDims = chosen_dims)
 
 coA <- getCoAccessibility(proj, corCutOff = 0.5, resolution = 1, returnLoops = FALSE)
@@ -1411,7 +1370,6 @@ p_coA_tracks <- plotBrowserTrack(proj, groupBy = chosen_clust, geneSymbol = gene
 plotPDF(plotList = p_coA_tracks, name = "fig_11_coaccessibility_tracks",
         ArchRProj = proj, addDOC = FALSE, width = 8, height = 7)
 
-# 11.2
 target_gene <- "MS4A1"
 
 gene_gr  <- getGenes(proj)
